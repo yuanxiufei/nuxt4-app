@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: nuxt-app
+  labels:
+    name: nuxt-app
+    environment: production

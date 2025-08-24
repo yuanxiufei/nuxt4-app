@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nuxt-app-config
+  namespace: nuxt-app
+  labels:
+    app: nuxt-app
+data:
+  NODE_ENV: "production"
+  NITRO_PORT: "3000"
+  NITRO_HOST: "0.0.0.0"
+  # 添加其他应用配置
+  APP_NAME: "SpeakEasy"
+  LOG_LEVEL: "info"
+  CACHE_TTL: "3600"

@@ -1,0 +1,42 @@
+{
+  "name": "nuxt-app",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest",
+    "test:coverage": "vitest --coverage",
+    "docker:build": "docker build -t nuxt-app .",
+    "docker:run": "docker run -p 3000:3000 nuxt-app",
+    "docker:dev": "docker-compose --profile dev up",
+    "docker:prod": "docker-compose --profile prod up -d",
+    "k8s:apply": "kubectl apply -f k8s/",
+    "k8s:delete": "kubectl delete -f k8s/",
+    "health:check": "curl -f http://localhost:3000/api/health || exit 1",
+    "start:prod": "NODE_ENV=production node .output/server/index.mjs"
+  },
+  "dependencies": {
+    "@css-render/vue3-ssr": "^0.15.14",
+    "@nuxt/eslint": "1.9.0",
+    "@nuxt/image": "1.11.0",
+    "@nuxt/scripts": "0.11.13",
+    "@nuxt/ui": "3.3.2",
+    "@unhead/vue": "^2.0.14",
+    "eslint": "^9.34.0",
+    "naive-ui": "^2.42.0",
+    "nuxt": "^4.0.3",
+    "typescript": "^5.9.2",
+    "vue": "^3.5.18",
+    "vue-router": "^4.5.1"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  }
+}
