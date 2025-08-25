@@ -1,26 +1,74 @@
 {
-  "name": "nuxt-app",
+  "name": "nuxt4-template",
+  "version": "1.0.0",
+  "description": "A modern full-stack application template based on Nuxt 4 with best practices and enterprise-grade features",
   "type": "module",
   "private": true,
+  "author": {
+    "name": "Your Name",
+    "email": "your.email@example.com",
+    "url": "https://github.com/your-username"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/your-username/nuxt4-template#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/nuxt4-template.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/nuxt4-template/issues"
+  },
+  "keywords": [
+    "nuxt",
+    "nuxt4",
+    "vue",
+    "typescript",
+    "template",
+    "starter",
+    "full-stack",
+    "ssr",
+    "naive-ui",
+    "tailwindcss"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
+    "start": "node .output/server/index.mjs",
+    "start:prod": "NODE_ENV=production node .output/server/index.mjs",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
+    "lint:check": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "nuxt typecheck",
     "test": "vitest",
+    "test:watch": "vitest --watch",
     "test:coverage": "vitest --coverage",
-    "docker:build": "docker build -t nuxt-app .",
-    "docker:run": "docker run -p 3000:3000 nuxt-app",
+    "test:ui": "vitest --ui",
+    "clean": "rm -rf .nuxt .output dist node_modules/.cache",
+    "clean:all": "rm -rf .nuxt .output dist node_modules",
+    "analyze": "nuxt analyze",
+    "docker:build": "docker build -t nuxt4-template .",
+    "docker:run": "docker run -p 3000:3000 nuxt4-template",
     "docker:dev": "docker-compose --profile dev up",
     "docker:prod": "docker-compose --profile prod up -d",
+    "docker:stop": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
     "k8s:apply": "kubectl apply -f k8s/",
     "k8s:delete": "kubectl delete -f k8s/",
+    "k8s:status": "kubectl get pods,services,ingress -l app=nuxt4-template",
+    "k8s:logs": "kubectl logs -l app=nuxt4-template -f",
     "health:check": "curl -f http://localhost:3000/api/health || exit 1",
-    "start:prod": "NODE_ENV=production node .output/server/index.mjs"
+    "prepare": "husky install",
+    "release": "standard-version",
+    "release:dry": "standard-version --dry-run"
   },
   "dependencies": {
     "@css-render/vue3-ssr": "^0.15.14",
@@ -29,14 +77,37 @@
     "@nuxt/scripts": "0.11.13",
     "@nuxt/ui": "3.3.2",
     "@unhead/vue": "^2.0.14",
-    "eslint": "^9.34.0",
     "naive-ui": "^2.42.0",
     "nuxt": "^4.0.3",
-    "typescript": "^5.9.2",
     "vue": "^3.5.18",
     "vue-router": "^4.5.1"
   },
   "devDependencies": {
+    "@commitlint/cli": "^18.4.3",
+    "@commitlint/config-conventional": "^18.4.3",
+    "@nuxt/test-utils": "^3.9.0",
+    "@types/node": "^20.10.5",
+    "@vitest/coverage-v8": "^1.1.0",
+    "@vitest/ui": "^1.1.0",
+    "@vue/test-utils": "^2.4.3",
+    "eslint": "^9.34.0",
+    "happy-dom": "^12.10.3",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0",
+    "playwright-core": "^1.40.1",
+    "prettier": "^3.1.1",
+    "standard-version": "^9.5.0",
+    "typescript": "^5.9.2",
     "vitest": "^3.2.4"
-  }
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,vue}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  },
+  "packageManager": "pnpm@8.15.1"
 }

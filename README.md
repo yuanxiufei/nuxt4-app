@@ -1,46 +1,109 @@
-# SpeakEasy - Cloud Native Nuxt3 Application
+# Nuxt 4 Template - 现代化全栈应用模板
 
-一个基于 Nuxt3 的现代化云原生应用，具备完整的容器化、监控、CI/CD 和 Kubernetes 部署能力。
+一个基于 Nuxt 4 的现代化全栈应用模板，集成了最佳实践和企业级功能，适用于快速构建高质量的 Web 应用。
 
-## 🚀 特性
+## ✨ 特性
 
-- **🐳 容器化**: 多阶段 Docker 构建，优化镜像大小
-- **☸️ Kubernetes 就绪**: 完整的 K8s 部署配置
+### 🚀 核心技术栈
+- **Nuxt 4**: 最新的 Vue.js 全栈框架
+- **TypeScript**: 完整的类型安全支持
+- **Naive UI**: 现代化的 Vue 3 组件库
+- **Tailwind CSS**: 原子化 CSS 框架
+- **ESLint**: 代码质量保证
+
+### 🏗️ 架构特性
+- **🐳 容器化**: 多阶段 Docker 构建，生产就绪
+- **☸️ Kubernetes**: 完整的 K8s 部署配置
 - **🔄 CI/CD**: GitHub Actions 自动化流水线
-- **📊 监控**: 健康检查、就绪检查和指标端点
-- **🔧 环境管理**: 多环境配置支持
-- **🛡️ 安全**: 非 root 用户运行，安全扫描
-- **📈 可扩展**: 水平自动扩缩容配置
+- **📊 监控**: 健康检查、指标收集和性能监控
+- **🔧 环境管理**: 多环境配置和部署支持
+- **🛡️ 安全**: 安全最佳实践和漏洞扫描
+- **📈 可扩展**: 水平自动扩缩容和负载均衡
+
+### 🎯 开发体验
+- **🔥 热重载**: 快速开发反馈
+- **📝 类型安全**: 完整的 TypeScript 支持
+- **🧪 测试**: 单元测试和集成测试配置
+- **📦 组件化**: 可复用的组件库
+- **🎨 UI/UX**: 现代化的界面设计
 
 ## 📋 前置要求
 
-- Node.js 20+
-- pnpm
-- Docker
-- Kubernetes (可选)
+- **Node.js**: 20.x 或更高版本
+- **包管理器**: pnpm (推荐) / npm / yarn
+- **Docker**: 用于容器化部署 (可选)
+- **Kubernetes**: 用于生产环境部署 (可选)
 
-## 🛠️ 本地开发
+## 🚀 快速开始
 
-### 安装依赖
+### 1. 克隆模板
 
 ```bash
+# 使用 GitHub CLI
+gh repo create my-nuxt-app --template your-username/nuxt4-template
+
+# 或者直接克隆
+git clone https://github.com/your-username/nuxt4-template.git my-nuxt-app
+cd my-nuxt-app
+```
+
+### 2. 安装依赖
+
+```bash
+# 使用 pnpm (推荐)
 pnpm install
+
+# 或使用 npm
+npm install
+
+# 或使用 yarn
+yarn install
 ```
 
-### 环境配置
+### 3. 环境配置
 
 ```bash
+# 复制环境变量模板
 cp .env.example .env
-# 编辑 .env 文件配置你的环境变量
+
+# 编辑 .env 文件，配置你的环境变量
+# 详细配置说明请参考下方的环境变量部分
 ```
 
-### 启动开发服务器
+### 4. 启动开发服务器
 
 ```bash
 pnpm dev
 ```
 
-应用将在 http://localhost:3000 启动
+🎉 应用将在 http://localhost:3000 启动
+
+## 📁 项目结构
+
+```
+nuxt4-template/
+├── app/                    # 应用源码
+│   ├── assets/            # 静态资源
+│   ├── components/        # Vue 组件
+│   ├── layouts/           # 布局组件
+│   ├── pages/             # 页面组件
+│   ├── plugins/           # 插件
+│   ├── types/             # TypeScript 类型定义
+│   ├── utils/             # 工具函数
+│   ├── app.vue           # 根组件
+│   └── error.vue         # 错误页面
+├── server/                # 服务端代码
+│   └── api/              # API 路由
+├── public/               # 公共静态文件
+├── k8s/                  # Kubernetes 配置
+├── .github/              # GitHub Actions
+├── docs/                 # 项目文档
+├── tests/                # 测试文件
+├── docker-compose.yml    # Docker Compose 配置
+├── Dockerfile           # Docker 镜像构建
+├── nuxt.config.ts       # Nuxt 配置
+└── package.json         # 项目依赖
+```
 
 ## 🐳 Docker 部署
 

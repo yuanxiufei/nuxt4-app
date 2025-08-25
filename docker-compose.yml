@@ -1,106 +1,232 @@
+# ===========================================
+# Docker Compose 配置文件
+# 支持开发和生产环境
+# ===========================================
+
 version: '3.8'
 
+# 网络配置
+networks:
+  nuxt4-network:
+    driver: bridge
+
+# 数据卷配置
+volumes:
+  postgres_data:
+  redis_data:
+  app_logs:
+  app_uploads:
+
+# 服务配置
 services:
-  # 开发环境
-  nuxt-dev:
+  # ===========================================
+  # 应用服务 - 开发环境
+  # ===========================================
+  app-dev:
     build:
       context: .
       dockerfile: Dockerfile
-      target: builder
+      target: development
+    container_name: nuxt4-app-dev
+    restart: unless-stopped
     ports:
       - "3000:3000"
-    volumes:
-      - .:/app
-      - /app/node_modules
+      - "24678:24678" # HMR 端口
     environment:
       - NODE_ENV=development
       - NITRO_PORT=3000
       - NITRO_HOST=0.0.0.0
-    command: pnpm run dev
+      - DATABASE_URL=postgresql://nuxt4_user:nuxt4_password@postgres:5432/nuxt4_template_dev
+      - REDIS_URL=redis://redis:6379/1
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - app_logs:/app/logs
+      - app_uploads:/app/storage
+    depends_on:
+      - postgres
+      - redis
     networks:
-      - nuxt-network
+      - nuxt4-network
     profiles:
       - dev
+    command: pnpm dev
 
-  # 生产环境
-  nuxt-prod:
+  # ===========================================
+  # 应用服务 - 生产环境
+  # ===========================================
+  app-prod:
     build:
       context: .
       dockerfile: Dockerfile
-      target: runner
+      target: production
+    container_name: nuxt4-app-prod
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       - NODE_ENV=production
       - NITRO_PORT=3000
       - NITRO_HOST=0.0.0.0
-    restart: unless-stopped
+      - DATABASE_URL=postgresql://nuxt4_user:nuxt4_password@postgres:5432/nuxt4_template_prod
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - app_logs:/app/logs
+      - app_uploads:/app/storage
+    depends_on:
+      - postgres
+      - redis
     networks:
-      - nuxt-network
+      - nuxt4-network
     profiles:
       - prod
     healthcheck:
-      test: ["CMD", "node", "/app/.output/server/index.mjs", "--health-check"]
+      test: ["CMD", "curl", "-f", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 40s
 
-  # Nginx反向代理 (可选)
+  # ===========================================
+  # PostgreSQL 数据库
+  # ===========================================
+  postgres:
+    image: postgres:16-alpine
+    container_name: nuxt4-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=nuxt4_template_dev
+      - POSTGRES_USER=nuxt4_user
+      - POSTGRES_PASSWORD=nuxt4_password
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d
+    networks:
+      - nuxt4-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nuxt4_user -d nuxt4_template_dev"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ===========================================
+  # Redis 缓存
+  # ===========================================
+  redis:
+    image: redis:7-alpine
+    container_name: nuxt4-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass nuxt4_redis_password
+    volumes:
+      - redis_data:/data
+      - ./docker/redis/redis.conf:/usr/local/etc/redis/redis.conf
+    networks:
+      - nuxt4-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ===========================================
+  # Nginx 反向代理 (生产环境)
+  # ===========================================
   nginx:
     image: nginx:alpine
+    container_name: nuxt4-nginx
+    restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - ./nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./ssl:/etc/nginx/ssl:ro
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf
+      - ./docker/nginx/conf.d:/etc/nginx/conf.d
+      - ./docker/nginx/ssl:/etc/nginx/ssl
+      - app_uploads:/var/www/uploads
     depends_on:
-      - nuxt-prod
+      - app-prod
     networks:
-      - nuxt-network
+      - nuxt4-network
     profiles:
       - prod
-      - nginx
-    restart: unless-stopped
 
-  # Redis缓存 (可选)
-  redis:
-    image: redis:7-alpine
+  # ===========================================
+  # Prometheus 监控 (可选)
+  # ===========================================
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: nuxt4-prometheus
+    restart: unless-stopped
     ports:
-      - "6379:6379"
+      - "9090:9090"
     volumes:
-      - redis_data:/data
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--web.enable-lifecycle'
     networks:
-      - nuxt-network
+      - nuxt4-network
     profiles:
-      - cache
-      - prod
-    restart: unless-stopped
-    command: redis-server --appendonly yes
+      - monitoring
 
-  # PostgreSQL数据库 (可选)
-  postgres:
-    image: postgres:15-alpine
+  # ===========================================
+  # Grafana 可视化 (可选)
+  # ===========================================
+  grafana:
+    image: grafana/grafana:latest
+    container_name: nuxt4-grafana
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
     environment:
-      - POSTGRES_DB=nuxtapp
-      - POSTGRES_USER=nuxtuser
-      - POSTGRES_PASSWORD=nuxtpass
-    ports:
-      - "5432:5432"
+      - GF_SECURITY_ADMIN_PASSWORD=admin123
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning
+      - ./docker/grafana/dashboards:/var/lib/grafana/dashboards
+    depends_on:
+      - prometheus
     networks:
-      - nuxt-network
+      - nuxt4-network
     profiles:
-      - db
-      - prod
+      - monitoring
+
+  # ===========================================
+  # MailHog 邮件测试 (开发环境)
+  # ===========================================
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: nuxt4-mailhog
     restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI
+    networks:
+      - nuxt4-network
+    profiles:
+      - dev
 
-volumes:
-  redis_data:
-  postgres_data:
-
-networks:
-  nuxt-network:
-    driver: bridge
+  # ===========================================
+  # Adminer 数据库管理 (开发环境)
+  # ===========================================
+  adminer:
+    image: adminer:latest
+    container_name: nuxt4-adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - ADMINER_DEFAULT_SERVER=postgres
+    depends_on:
+      - postgres
+    networks:
+      - nuxt4-network
+    profiles:
+      - dev

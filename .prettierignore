@@ -1,0 +1,119 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+.nuxt/
+.output/
+dist/
+.nitro/
+build/
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Logs
+logs/
+*.log
+
+# Runtime data
+pids/
+*.pid
+*.seed
+*.pid.lock
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+
+# Environment variables
+.env*
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+
+# Package managers
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Docker
+Dockerfile*
+.dockerignore
+
+# Kubernetes
+k8s/
+
+# CI/CD
+.github/
+
+# Documentation (generated)
+docs/api/
+docs/coverage/
+
+# Test results
+test-results/
+junit.xml
+
+# Temporary files
+tmp/
+temp/
+
+# Binary files
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.svg
+*.ico
+*.pdf
+*.zip
+*.tar.gz
+*.rar
+
+# Generated files
+*.min.js
+*.min.css
+*.bundle.js
+*.chunk.js
+
+# Lock files
+*.lock
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Certificates
+*.pem
+*.key
+*.crt
+*.p12
+
+# Specific files
+CHANGELOG.md
+LICENSE
+
+# Auto-generated
+auto-imports.d.ts
+components.d.ts
+
+# Nuxt specific
+.nuxt/
+.output/
+.nitro/
+
+# Ignore specific patterns
+**/*.min.*
+**/*.bundle.*
+**/*.chunk.*
